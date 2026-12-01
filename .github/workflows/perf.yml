@@ -1,29 +1,46 @@
 name: Performance Regression Gate
 
+# No schedule: GitHub switches off a workflow that has one after 60 days without commits, and
+# takes the pull_request trigger with it (that happened here in November 2026).
 on:
   pull_request:
     branches: [main]
-  schedule:
-    - cron: "0 6 * * *"  # nightly 06:00 UTC
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   perf:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the base commit and the tags
       - uses: astral-sh/setup-uv@caf0cab7a618c569241d31dcd442f54681755d39 # v3
       - run: uv python install 3.12
-      - run: uv sync --all-extras
-      - run: sudo apt-get install -y espeak-ng
+      - run: sudo apt-get update && sudo apt-get install -y espeak-ng
+      - run: uv sync --python 3.12 --all-extras
 
-      - name: Run CI bench suite
+      # What the change starts from: the PR's base, the commit a push replaces, else the last tag.
+      - name: Check out the base next to it
+        env:
+          WANTED: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          uv run python -m phonofix.bench.runner --suite ci --output /tmp/bench.json --check-thresholds
-        # exit non-zero if any scenario falls below threshold (plan §六.5)
+          base=$(git rev-parse --verify --quiet "${WANTED:-none}^{commit}" || git describe --tags --abbrev=0)
+          echo "base: $base"
+          git worktree add --detach "$RUNNER_TEMP/base" "$base"
 
-      - name: Upload bench result
+      # Both trees on this one machine. Exit 1 is slower, exit 2 is "could not be measured".
+      - name: Compare with the base
+        run: uv run --no-sync python src/phonofix/bench/runner.py compare --base "$RUNNER_TEMP/base" --head . --output bench.json
+
+      - name: Upload the measurements
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: bench-result
-          path: /tmp/bench.json
+          path: bench.json
+          if-no-files-found: error

@@ -3,7 +3,7 @@
 ## Pre-release Checklist
 
 - [ ] All CI checks green on `main`
-- [ ] Perf regression gate green (`.github/workflows/perf.yml`)
+- [ ] Perf regression gate green on `main` (`.github/workflows/perf.yml`) **and its job summary has a table with numbers in it**. Locally: `git worktree add ../base v0.5.1 && uv run python src/phonofix/bench/runner.py compare --base ../base --head .`
 - [ ] CHANGELOG.md + CHANGELOG.zh-TW.md updated with new section
 - [ ] Version bumped: `pyproject.toml` + `src/phonofix/__init__.py:__version__`
 - [ ] MIGRATION.md updated if breaking changes
