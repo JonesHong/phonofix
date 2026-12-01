@@ -4,6 +4,13 @@ This project follows Semantic Versioning (SemVer).
 
 > Note: Before `1.0.0` (i.e., in `0.x`), the API may include breaking changes. For the stable public surface, follow the official entry points documented in `README.md`.
 
+## [0.5.1] - 2026-12-01
+
+### Fixed
+
+- **English exact matches end at a word.** An alias directly followed by an ASCII `.` or `!` was never replaced (`Use the SDK.` came back unchanged): the tokenizer keeps a trailing `.` / `!` inside the token for `Node.js` and `Go!`, and the boundary check only knew the end of `SDK.`. `+` and `#` stay part of the token, so `C++` and `C#` are untouched.
+- **An alias no longer matches inside a short all-caps token.** All-caps tokens of up to five letters are split letter by letter for fuzzy IPA, and those positions were used as exact boundaries, so `RAM` matched inside `RAMP`.
+
 ## [0.5.0] - 2026-09-16
 
 ### Added

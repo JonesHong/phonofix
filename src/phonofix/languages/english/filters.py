@@ -139,9 +139,17 @@ def token_boundaries(*, tokenizer: Any, text: str) -> set[int]:
     取得 token 邊界集合，供 exact 匹配避免子字串誤擊
 
     例：term "Go" 的 alias "go" 不應在 "gopher" 中誤命中。
+
+    邊界取自「整個字」而不是 `get_token_indices`：後者會把短的全大寫 token
+    拆成逐字母（給 fuzzy 算 IPA 用），拿它當邊界會讓 "RAM" 在 "RAMP" 裡命中。
+
+    分詞器會把尾端的 `.` `!` 併進 token（為了 Node.js / Go!），但句尾的
+    "SDK." 裡那個句號不是字的一部分，所以去掉尾端 `.` `!` 之後的位置也算
+    結尾邊界。`+` `#` 不放寬：C++ / C# 的尾符號是名字本身。
     """
     boundaries: set[int] = set()
-    for start, end in tokenizer.get_token_indices(text):
+    for start, end in tokenizer.get_word_indices(text):
         boundaries.add(start)
         boundaries.add(end)
+        boundaries.add(start + len(text[start:end].rstrip(".!")))
     return boundaries

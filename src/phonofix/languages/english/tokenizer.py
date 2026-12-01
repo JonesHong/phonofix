@@ -45,6 +45,15 @@ class EnglishTokenizer(Tokenizer):
                 tokens.append(token)
         return tokens
 
+    def get_word_indices(self, text: str) -> List[Tuple[int, int]]:
+        """
+        取得每個「整個字」的 (start, end)，不把全大寫縮寫拆成逐字母
+
+        exact 比對的邊界檢查用這個；`get_token_indices` 的逐字母切分是給
+        fuzzy 算 IPA 用的，拿來當邊界會讓 alias 在縮寫中間命中。
+        """
+        return [match.span() for match in self.TOKEN_PATTERN.finditer(text)]
+
     def get_token_indices(self, text: str) -> List[Tuple[int, int]]:
         """
         取得每個單字在原始文本中的起始與結束索引
