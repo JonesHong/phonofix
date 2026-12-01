@@ -4,6 +4,16 @@
 
 > 說明：在 `1.0.0` 之前（`0.x`），API 仍可能包含破壞性變更；若你依賴的是「穩定對外 API」，請以 `README.zh-TW.md` 內標註的官方入口為準。
 
+## [Unreleased]
+
+### 修正（Fixed）
+
+- **效能閘真的會量了。** 它從 0.4.0 起一直通過，卻沒有量過任何東西：`phonofix.bench.runner` 沒有進入點，CI 那道指令 0.1 秒就 exit 0、也沒寫出檔案，預設的引擎是空的，而且 workflow 已被 GitHub 以閒置停用。現在在同一台機器上拿「這次的改動」跟「它的起點」比：函式呼叫次數（同一份程式碼完全相同，上限 +10%）與 CPU 時間（上限 2 倍）。「量不出來」是 exit 2，不算通過。
+
+### 移除（Removed）
+
+- `phonofix.bench.runner` 的 `run_suite`、`run_scenario`、`check_ci_thresholds` 與各 suite 常數。它們拿假物件對絕對的每秒次數計時，除了自己的測試沒有人用。
+
 ## [0.5.1] - 2026-12-01
 
 ### 修正（Fixed）

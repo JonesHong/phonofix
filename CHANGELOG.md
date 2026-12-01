@@ -4,6 +4,16 @@ This project follows Semantic Versioning (SemVer).
 
 > Note: Before `1.0.0` (i.e., in `0.x`), the API may include breaking changes. For the stable public surface, follow the official entry points documented in `README.md`.
 
+## [Unreleased]
+
+### Fixed
+
+- **The performance gate measures something.** It had passed since 0.4.0 without timing anything: `phonofix.bench.runner` had no entry point, so the CI command exited 0 in 0.1 s and wrote no file, its default engine was a no-op, and the workflow had been switched off by GitHub for inactivity. It now compares a change with the code it starts from, on one machine: function calls (identical for identical code, limit +10%) and CPU time (limit 2x). "Could not be measured" exits 2 and is never a pass.
+
+### Removed
+
+- `run_suite`, `run_scenario`, `check_ci_thresholds` and the suite constants of `phonofix.bench.runner`. They timed fakes against absolute ops/sec; nothing outside their own tests used them.
+
 ## [0.5.1] - 2026-12-01
 
 ### Fixed
